@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>HTML</title>
+  
+  <!-- HTML -->
+  
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <p>Nothing to see here...</p>
+  <!-- Project -->
+  <script src="main.js"></script>
+</body>
+</html><!doctype html>
+
+<html lang="so">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Goll — Mobile Money Starter</title>
+  <style>
+    :root{
+      --g-blue:#1a73e8; /* google-like */
+      --g-red:#ea4335;
+      --g-yellow:#fbbc05;
+      --g-green:#34a853;
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --muted:#6b7280;
+    }
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, Arial, sans-serif;background:var(--bg);}
+    .device{max-width:420px;margin:18px auto;padding:18px}
+    .app{background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.9));border-radius:18px;box-shadow:0 8px 30px rgba(12,24,55,0.08);overflow:hidden}
+    header{display:flex;align-items:center;gap:12px;padding:18px}
+    .logo{
+      width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:22px;box-shadow:0 4px 14px rgba(16,24,40,0.08);
+      background: conic-gradient(from 180deg at 50% 50%, var(--g-blue), var(--g-red), var(--g-yellow), var(--g-green));
+    }
+    .brand{line-height:1;margin:0}
+    .brand h1{font-size:18px;margin:0}
+    .brand p{margin:0;color:var(--muted);font-size:12px}main{padding:18px}
+.card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(12,24,55,0.04);}
+
+.balance{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.balance .left{font-size:13px;color:var(--muted)}
+.balance .amount{font-size:20px;font-weight:700}
+
+form .row{display:flex;gap:8px;margin-bottom:10px}
+input, select, button, textarea{font-size:15px;padding:10px;border-radius:8px;border:1px solid #e6e9ef;background:transparent;outline:none}
+input:focus, select:focus, textarea:focus{box-shadow:0 6px 18px rgba(26,115,232,0.08);border-color:var(--g-blue)}
+
+.currency{min-width:110px}
+.big-input{flex:1}
+
+.primary{background:linear-gradient(90deg,var(--g-blue),var(--g-green));color:#fff;border:none;padding:12px;border-radius:10px;font-weight:700;width:100%}
+
+.muted{color:var(--muted);font-size:13px}
+.rate{margin-top:8px;font-size:13px}
+
+.tx-list{margin-top:12px}
+.tx{display:flex;justify-content:space-between;padding:10px;border-radius:8px;border:1px solid #f1f3f5;margin-bottom:8px;background:#ffffff}
+.tx .meta{font-size:13px}
+.tx .amount{font-weight:700}
+
+footer{padding:14px;text-align:center;color:var(--muted);font-size:13px}
+
+@media (max-width:420px){.device{padding:10px}}
+
+  </style>
+</head>
+<body>
+  <div class="device">
+    <div class="app">
+      <header>
+        <div class="logo">G</div>
+        <div class="brand">
+          <h1>Goll</h1>
+          <p>Mobile Money - Shub & Beddel</p>
+        </div>
+      </header><main>
+    <div class="card">
+      <div class="balance">
+        <div class="left">Account balance</div>
+        <div class="amount" id="balance">$120.50</div>
+      </div>
+
+      <form id="topupForm">
+        <div class="row">
+          <select id="fromCurrency" class="currency" aria-label="From currency">
+            <option value="USD">USD</option>
+            <option value="SOS">SOS</option>
+          </select>
+          <input id="amount" class="big-input" type="number" placeholder="Amount" min="0" step="0.01" required />
+        </div>
+
+        <div class="row">
+          <input id="recipient" type="text" placeholder="Numberka ama account" required />
+        </div>
+
+        <div class="rate">Qiimaha (mock): <span id="rateText">1 USD = 570 SOS</span></div>
+
+        <div style="margin-top:12px">
+          <button type="submit" class="primary">Shubo / Beddel</button>
+        </div>
+      </form>
+
+      <div class="tx-list" id="txList" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <footer>
+    Goll — Tusaale bilow ah. Waxaa kuu diyaarsan code aad ku dhisto app dhab ah.
+  </footer>
+</div>
+
+  </div>  <script>
+    // Mock exchange rate data (in real app you'd fetch this from an API)
+    const rates = { 'USD_SOS': 570, 'SOS_USD': 1/570 };
+
+    const rateText = document.getElementById('rateText');
+    const fromCurrency = document.getElementById('fromCurrency');
+    const amountInput = document.getElementById('amount');
+    const balanceEl = document.getElementById('balance');
+    const txList = document.getElementById('txList');
+    const form = document.getElementById('topupForm');
+
+    function updateRateText(){
+      const key = fromCurrency.value === 'USD' ? 'USD_SOS' : 'SOS_USD';
+      rateText.textContent = fromCurrency.value + (fromCurrency.value === 'USD' ? ' → SOS: ' : ' → USD: ') + rates[key];
+    }
+
+    fromCurrency.addEventListener('change', updateRateText);
+    updateRateText();
+
+    // Simple in-memory balance (mock)
+    let balanceUSD = 120.5;
+
+    function renderBalance(){
+      balanceEl.textContent = '$' + balanceUSD.toFixed(2);
+    }
+    renderBalance();
+
+    function addTx(type, amount, currency, recipient){
+      const div = document.createElement('div');
+      div.className = 'tx';
+      div.innerHTML = `<div class="meta"><strong>${type}</strong><div class="muted">to ${recipient}</div></div><div class="amount">${amount.toFixed(2)} ${currency}</div>`;
+      txList.prepend(div);
+    }
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      const amt = parseFloat(amountInput.value);
+      const rec = document.getElementById('recipient').value.trim() || 'Unknown';
+      if(isNaN(amt) || amt <= 0){ alert('Fadlan geli amount sax ah'); return; }
+
+      if(fromCurrency.value === 'USD'){
+        if(amt > balanceUSD){ alert('Balance-ka kuma filna'); return; }
+        balanceUSD -= amt;
+        renderBalance();
+        const sos = amt * rates['USD_SOS'];
+        addTx('Beddel', sos, 'SOS', rec);
+        alert('Lacagta waa la beddelay (mock): ' + sos.toFixed(2) + ' SOS');
+      } else {
+        // If depositing SOS, convert to USD (mock)
+        const usd = amt * rates['SOS_USD'];
+        balanceUSD += usd;
+        renderBalance();
+        addTx('Shubo', amt, 'SOS', rec);
+        alert('Lacagta waa la shubay (mock): +' + usd.toFixed(2) + ' USD');
+      }
+
+      form.reset();
+      updateRateText();
+    });
+
+  </script></body>
+</html><!doctype html>
+
+<html lang="so">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Goll — Mobile Money Starter</title>
+  <style>
+    :root{
+      --g-blue:#1a73e8; /* google-like */
+      --g-red:#ea4335;
+      --g-yellow:#fbbc05;
+      --g-green:#34a853;
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --muted:#6b7280;
+    }
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, Arial, sans-serif;background:var(--bg);}
+    .device{max-width:420px;margin:18px auto;padding:18px}
+    .app{background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.9));border-radius:18px;box-shadow:0 8px 30px rgba(12,24,55,0.08);overflow:hidden}
+    header{display:flex;align-items:center;gap:12px;padding:18px}
+    .logo{
+      width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:22px;box-shadow:0 4px 14px rgba(16,24,40,0.08);
+      background: conic-gradient(from 180deg at 50% 50%, var(--g-blue), var(--g-red), var(--g-yellow), var(--g-green));
+    }
+    .brand{line-height:1;margin:0}
+    .brand h1{font-size:18px;margin:0}
+    .brand p{margin:0;color:var(--muted);font-size:12px}main{padding:18px}
+.card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(12,24,55,0.04);}
+
+.balance{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.balance .left{font-size:13px;color:var(--muted)}
+.balance .amount{font-size:20px;font-weight:700}
+
+form .row{display:flex;gap:8px;margin-bottom:10px}
+input, select, button, textarea{font-size:15px;padding:10px;border-radius:8px;border:1px solid #e6e9ef;background:transparent;outline:none}
+input:focus, select:focus, textarea:focus{box-shadow:0 6px 18px rgba(26,115,232,0.08);border-color:var(--g-blue)}
+
+.currency{min-width:110px}
+.big-input{flex:1}
+
+.primary{background:linear-gradient(90deg,var(--g-blue),var(--g-green));color:#fff;border:none;padding:12px;border-radius:10px;font-weight:700;width:100%}
+
+.muted{color:var(--muted);font-size:13px}
+.rate{margin-top:8px;font-size:13px}
+
+.tx-list{margin-top:12px}
+.tx{display:flex;justify-content:space-between;padding:10px;border-radius:8px;border:1px solid #f1f3f5;margin-bottom:8px;background:#ffffff}
+.tx .meta{font-size:13px}
+.tx .amount{font-weight:700}
+
+footer{padding:14px;text-align:center;color:var(--muted);font-size:13px}
+
+@media (max-width:420px){.device{padding:10px}}
+
+  </style>
+</head>
+<body>
+  <div class="device">
+    <div class="app">
+      <header>
+        <div class="logo">G</div>
+        <div class="brand">
+          <h1>Goll</h1>
+          <p>Mobile Money - Shub & Beddel</p>
+        </div>
+      </header><main>
+    <div class="card">
+      <div class="balance">
+        <div class="left">Account balance</div>
+        <div class="amount" id="balance">$120.50</div>
+      </div>
+
+      <form id="topupForm">
+        <div class="row">
+          <select id="fromCurrency" class="currency" aria-label="From currency">
+            <option value="USD">USD</option>
+            <option value="SOS">SOS</option>
+          </select>
+          <input id="amount" class="big-input" type="number" placeholder="Amount" min="0" step="0.01" required />
+        </div>
+
+        <div class="row">
+          <input id="recipient" type="text" placeholder="Numberka ama account" required />
+        </div>
+
+        <div class="rate">Qiimaha (mock): <span id="rateText">1 USD = 570 SOS</span></div>
+
+        <div style="margin-top:12px">
+          <button type="submit" class="primary">Shubo / Beddel</button>
+        </div>
+      </form>
+
+      <div class="tx-list" id="txList" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <footer>
+    Goll — Tusaale bilow ah. Waxaa kuu diyaarsan code aad ku dhisto app dhab ah.
+  </footer>
+</div>
+
+  </div>  <script>
+    // Mock exchange rate data (in real app you'd fetch this from an API)
+    const rates = { 'USD_SOS': 570, 'SOS_USD': 1/570 };
+
+    const rateText = document.getElementById('rateText');
+    const fromCurrency = document.getElementById('fromCurrency');
+    const amountInput = document.getElementById('amount');
+    const balanceEl = document.getElementById('balance');
+    const txList = document.getElementById('txList');
+    const form = document.getElementById('topupForm');
+
+    function updateRateText(){
+      const key = fromCurrency.value === 'USD' ? 'USD_SOS' : 'SOS_USD';
+      rateText.textContent = fromCurrency.value + (fromCurrency.value === 'USD' ? ' → SOS: ' : ' → USD: ') + rates[key];
+    }
+
+    fromCurrency.addEventListener('change', updateRateText);
+    updateRateText();
+
+    // Simple in-memory balance (mock)
+    let balanceUSD = 120.5;
+
+    function renderBalance(){
+      balanceEl.textContent = '$' + balanceUSD.toFixed(2);
+    }
+    renderBalance();
+
+    function addTx(type, amount, currency, recipient){
+      const div = document.createElement('div');
+      div.className = 'tx';
+      div.innerHTML = `<div class="meta"><strong>${type}</strong><div class="muted">to ${recipient}</div></div><div class="amount">${amount.toFixed(2)} ${currency}</div>`;
+      txList.prepend(div);
+    }
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      const amt = parseFloat(amountInput.value);
+      const rec = document.getElementById('recipient').value.trim() || 'Unknown';
+      if(isNaN(amt) || amt <= 0){ alert('Fadlan geli amount sax ah'); return; }
+
+      if(fromCurrency.value === 'USD'){
+        if(amt > balanceUSD){ alert('Balance-ka kuma filna'); return; }
+        balanceUSD -= amt;
+        renderBalance();
+        const sos = amt * rates['USD_SOS'];
+        addTx('Beddel', sos, 'SOS', rec);
+        alert('Lacagta waa la beddelay (mock): ' + sos.toFixed(2) + ' SOS');
+      } else {
+        // If depositing SOS, convert to USD (mock)
+        const usd = amt * rates['SOS_USD'];
+        balanceUSD += usd;
+        renderBalance();
+        addTx('Shubo', amt, 'SOS', rec);
+        alert('Lacagta waa la shubay (mock): +' + usd.toFixed(2) + ' USD');
+      }
+
+      form.reset();
+      updateRateText();
+    });
+
+  </script></body>
+</html><!doctype html>
+
+<html lang="so">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Goll — Mobile Money Starter (with Auth)</title>
+  <style>
+    :root{
+      --g-blue:#1a73e8; --g-red:#ea4335; --g-yellow:#fbbc05; --g-green:#34a853;
+      --bg:#f5f7fb; --card:#ffffff; --muted:#6b7280;
+    }
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, Arial, sans-serif;background:var(--bg);}
+    .device{max-width:420px;margin:18px auto;padding:18px}
+    .app{background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.9));border-radius:18px;box-shadow:0 8px 30px rgba(12,24,55,0.08);overflow:hidden}
+    header{display:flex;align-items:center;gap:12px;padding:18px}
+    .logo{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:22px;box-shadow:0 4px 14px rgba(16,24,40,0.08);background: conic-gradient(from 180deg at 50% 50%, var(--g-blue), var(--g-red), var(--g-yellow), var(--g-green));}
+    .brand h1{font-size:18px;margin:0}
+    .brand p{margin:0;color:var(--muted);font-size:12px}
+    main{padding:18px}
+    .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(12,24,55,0.04);}
+    .balance{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .balance .left{font-size:13px;color:var(--muted)}
+    .balance .amount{font-size:20px;font-weight:700}
+    .tabs{display:flex;gap:8px;margin-bottom:12px}
+    .tab{flex:1;padding:8px;border-radius:10px;text-align:center;background:#f3f5f7;cursor:pointer}
+    .tab.active{background:linear-gradient(90deg,var(--g-blue),var(--g-green));color:#fff;font-weight:700}
+    form .row{display:flex;gap:8px;margin-bottom:10px}
+    input, select, button, textarea{font-size:15px;padding:10px;border-radius:8px;border:1px solid #e6e9ef;background:transparent;outline:none}
+    input:focus, select:focus, textarea:focus{box-shadow:0 6px 18px rgba(26,115,232,0.08);border-color:var(--g-blue)}
+    .currency{min-width:110px}
+    .big-input{flex:1}
+    .primary{background:linear-gradient(90deg,var(--g-blue),var(--g-green));color:#fff;border:none;padding:12px;border-radius:10px;font-weight:700;width:100%}
+    .muted{color:var(--muted);font-size:13px}
+    .rate{margin-top:8px;font-size:13px}
+    .tx-list{margin-top:12px}
+    .tx{display:flex;justify-content:space-between;padding:10px;border-radius:8px;border:1px solid #f1f3f5;margin-bottom:8px;background:#ffffff}
+    .tele-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .tele{padding:8px 10px;border-radius:8px;border:1px dashed #e4e7ee;cursor:pointer}
+    .small{font-size:12px;padding:8px;border-radius:8px}
+    footer{padding:14px;text-align:center;color:var(--muted);font-size:13px}
+    .welcome{font-size:13px;color:var(--muted);margin-top:8px}
+    .auth-panel{padding:12px}
+    .linklike{color:var(--g-blue);cursor:pointer;text-decoration:underline;font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="device">
+    <div class="app">
+      <header>
+        <div class="logo">G</div>
+        <div class="brand">
+          <h1>Goll</h1>
+          <p>Mobile Money - Shub & Beddel</p>
+        </div>
+      </header><main>
+    <div class="card" id="mainCard">
+      <div id="authArea" class="auth-panel">
+        <!-- Auth UI injected by JS -->
+      </div>
+
+      <div id="appArea" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="muted">Hi, <strong id="userName">Guest</strong></div>
+            <div class="welcome">App creator: Updirahman</div>
+          </div>
+          <div>
+            <div class="muted">Balance</div>
+            <div class="amount" id="balance">$0.00</div>
+          </div>
+        </div>
+
+        <div class="tabs" style="margin-top:12px">
+          <div class="tab active" data-tab="topup">Top-up</div>
+          <div class="tab" data-tab="exchange">Exchange</div>
+          <div class="tab" data-tab="history">History</div>
+        </div>
+
+        <div id="tabContent">
+          <!-- Top-up tab -->
+          <div data-panel="topup">
+            <div class="card">
+              <div class="muted">Dooro Telecom ama Source</div>
+              <div class="tele-buttons">
+                <div class="tele" data-tele="Hormuud">Hormuud</div>
+                <div class="tele" data-tele="Somtel">Somtel</div>
+                <div class="tele" data-tele="Somnet">Somnet</div>
+                <div class="tele" data-tele="Amtel">Amtel</div>
+              </div>
+
+              <form id="topupForm" style="margin-top:10px">
+                <div class="row">
+                  <input id="topupNumber" class="big-input" type="text" placeholder="Numberka ama Account" required />
+                </div>
+                <div class="row">
+                  <select id="topupCurrency" class="currency">
+                    <option value="SOS">SOS</option>
+                    <option value="USD">USD</option>
+                  </select>
+                  <input id="topupAmount" class="big-input" type="number" placeholder="Amount" min="0" step="0.01" required />
+                </div>
+                <div style="margin-top:8px"><button class="primary" type="submit">Shubo</button></div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Exchange tab -->
+          <div data-panel="exchange" style="display:none; margin-top:10px">
+            <div class="card">
+              <div class="muted">Noocyada exchange (tusaale: Kulan, Geenyo)</div>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="small" data-ex="Kulan">Kulan Exchange</button>
+                <button class="small" data-ex="Geenyo">Geenyo Exchange</button>
+              </div>
+
+              <form id="exchangeForm" style="margin-top:10px">
+                <div class="row">
+                  <select id="fromCur" class="currency">
+                    <option value="USD">USD</option>
+                    <option value="SOS">SOS</option>
+                  </select>
+                  <input id="exAmount" class="big-input" type="number" placeholder="Amount" min="0" step="0.01" required />
+                </div>
+
+                <div class="rate">Rate (mock): <span id="exRate">1 USD = 570 SOS</span></div>
+                <div style="margin-top:8px"><button class="primary" type="submit">Beddel</button></div>
+              </form>
+            </div>
+          </div>
+
+          <!-- History tab -->
+          <div data-panel="history" style="display:none; margin-top:10px">
+            <div class="card">
+              <div class="muted">Transactions</div>
+              <div class="tx-list" id="txList"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    Goll — Tusaale bilow ah. Waxaa sameeyay: <strong>Updirahman</strong>
+  </footer>
+</div>
+
+  </div>  <script>
+    // Simple mock app with registration/login using localStorage (for learning only)
+    const authArea = document.getElementById('authArea');
+    const appArea = document.getElementById('appArea');
+    const userNameEl = document.getElementById('userName');
+    const balanceEl = document.getElementById('balance');
+    const txList = document.getElementById('txList');
+
+    // Mock rates and state
+    const rates = { 'USD_SOS': 570, 'SOS_USD': 1/570 };
+    let currentUser = null; // {username, password, balanceUSD, txs:[]}
+
+    function saveUsers(users){ localStorage.setItem('goll_users', JSON.stringify(users)); }
+    function loadUsers(){ return JSON.parse(localStorage.getItem('goll_users') || '[]'); }
+
+    function renderAuth(){
+      const html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div><strong>Ku soo dhawoow Goll</strong><div class="muted">Fadlan gal ama iska diiwaangeli</div></div>
+          <div><button id="showLogin" class="small">Login</button></div>
+        </div>
+        <div style="margin-top:8px">
+          <div style="margin-bottom:6px">Haddii aadan xubin ahayn, iska diiwaangeli hoos:</div>
+          <input id="regUser" placeholder="Magaca (username)" style="width:100%;margin-bottom:6px" />
+          <input id="regPass" placeholder="Password" type="password" style="width:100%;margin-bottom:6px" />
+          <div style="display:flex;gap:8px"><button id="registerBtn" class="primary">Register</button><button id="toLogin" class="small">I already have account</button></div>
+        </div>
+      `;
+      authArea.innerHTML = html;
+      document.getElementById('registerBtn').addEventListener('click', register);
+      document.getElementById('toLogin').addEventListener('click', showLoginForm);
+      document.getElementById('showLogin').addEventListener('click', showLoginForm);
+    }
+
+    function showLoginForm(){
+      authArea.innerHTML = `
+        <div style="margin-bottom:8px"><strong>Login</strong></div>
+        <input id="loginUser" placeholder="Username" style="width:100%;margin-bottom:6px" />
+        <input id="loginPass" placeholder="Password" type="password" style="width:100%;margin-bottom:6px" />
+        <div style="display:flex;gap:8px"><button id="loginBtn" class="primary">Login</button><button id="backReg" class="small">Back</button></div>
+      `;
+      document.getElementById('loginBtn').addEventListener('click', login);
+      document.getElementById('backReg').addEventListener('click', renderAuth);
+    }
+
+    function register(){
+      const u = document.getElementById('regUser').value.trim();
+      const p = document.getElementById('regPass').value;
+      if(!u || !p){ alert('Fadlan buuxi magaca iyo password'); return; }
+      const users = loadUsers();
+      if(users.find(x=>x.username===u)){ alert('Username hore ayaa la isticmaalay'); return; }
+      const user = {username:u,password:p,balanceUSD:0,txs:[]};
+      users.push(user); saveUsers(users);
+      alert('Registration guulaystay. Fadlan login hadda.');
+      showLoginForm();
+    }
+
+    function login(){
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      const users = loadUsers();
+      const user = users.find(x=>x.username===u && x.password===p);
+      if(!user){ alert('Username ama password khalad'); return; }
+      currentUser = user; localStorage.setItem('goll_current', JSON.stringify(user.username));
+      showApp();
+    }
+
+    function showApp(){
+      authArea.style.display = 'none';
+      appArea.style.display = 'block';
+      userNameEl.textContent = currentUser.username;
+      balanceEl.textContent = '$' + (currentUser.balanceUSD || 0).toFixed(2);
+      renderTxs();
+    }
+
+    function renderTxs(){ txList.innerHTML = ''; (currentUser.txs||[]).slice().reverse().forEach(tx=>{
+        const div = document.createElement('div'); div.className='tx'; div.innerHTML = `<div><strong>${tx.type}</strong><div class='muted'>${tx.meta}</div></div><div class='amount'>${tx.amount} ${tx.currency}</div>`; txList.appendChild(div);
+      }); }
+
+    // Tabs
+    document.addEventListener('click', (e)=>{
+      if(e.target.matches('.tab')){
+        document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+        e.target.classList.add('active');
+        const tname = e.target.dataset.tab;
+        document.querySelectorAll('[data-panel]').forEach(p=>p.style.display='none');
+        document.querySelector(`[data-panel='${tname}']`).style.display = '';
+      }
+    });
+
+    // Telecom buttons logic (highlight selection)
+    let selectedTele = null;
+    document.addEventListener('click', (e)=>{
+      if(e.target.matches('.tele')){
+        document.querySelectorAll('.tele').forEach(t=>t.style.border='1px dashed #e4e7ee');
+        e.target.style.border='2px solid var(--g-blue)';
+        selectedTele = e.target.dataset.tele;
+      }
+    });
+
+    // Top-up submit
+    document.getElementById('mainCard').addEventListener('submit', function(ev){
+      if(ev.target.id==='topupForm'){
+        ev.preventDefault();
+        if(!currentUser){ alert('Fadlan gal si aad u shubto'); return; }
+        const num = document.getElementById('topupNumber').value.trim();
+        const cur = document.getElementById('topupCurrency').value;
+        const amt = parseFloat(document.getElementById('topupAmount').value);
+        if(!selectedTele){ alert('Fadlan dooro telecom'); return; }
+        if(!num || isNaN(amt) || amt<=0){ alert('Fadlan gali xog sax ah'); return; }
+        // Mock: if SOS deposit, convert to USD and add to balance
+        let usdAdd = 0; let meta = selectedTele + ' - ' + num;
+        if(cur==='SOS'){ usdAdd = amt * rates['SOS_USD']; currentUser.balanceUSD = (currentUser.balanceUSD||0) + usdAdd; addTxLocal('Shubo', amt, 'SOS', meta); alert('Shubid guul: +' + usdAdd.toFixed(2) + ' USD (mock)'); }
+        else { // USD topup (deduct from balance) - in mock we just allow negative
+          currentUser.balanceUSD = (currentUser.balanceUSD||0) + 0; addTxLocal('Topup USD', amt, 'USD', meta); alert('Topup (mock) noted'); }
+        persistCurrentUser(); showApp();
+      }
+      if(ev.target.id==='exchangeForm'){
+        ev.preventDefault();
+        if(!currentUser){ alert('Fadlan gal si aad u beddesho'); return; }
+        const from = document.getElementById('fromCur').value;
+        const amt = parseFloat(document.getElementById('exAmount').value);
+        if(isNaN(amt) || amt<=0){ alert('Gali amount sax ah'); return; }
+        if(from==='USD'){
+          if(amt > (currentUser.balanceUSD||0)){ alert('Balance-ka kuma filna'); return; }
+          const sos = amt * rates['USD_SOS'];
+          currentUser.balanceUSD -= amt; addTxLocal('Beddel', sos, 'SOS', 'Exchange'); alert('Beddelay (mock): ' + sos.toFixed(2) + ' SOS');
+        } else {
+          const usd = amt * rates['SOS_USD']; currentUser.balanceUSD += usd; addTxLocal('Beddel', usd, 'USD', 'Exchange'); alert('Beddelay (mock): +' + usd.toFixed(2) + ' USD');
+        }
+        persistCurrentUser(); showApp();
+      }
+    });
+
+    // Exchange tab quick buttons
+    document.addEventListener('click', (e)=>{
+      if(e.target.matches('[data-ex]')){
+        alert('Dooratay: ' + e.target.dataset.ex + ' (tusaale)');
+      }
+    });
+
+    function addTxLocal(type, amount, currency, meta){
+      currentUser.txs = currentUser.txs||[]; currentUser.txs.push({type,amount:amount.toFixed?parseFloat(amount.toFixed(2)):amount,currency,meta,at:new Date().toISOString()});
+    }
+
+    function persistCurrentUser(){
+      const users = loadUsers();
+      const idx = users.findIndex(u=>u.username===currentUser.username);
+      if(idx>=0) users[idx]=currentUser; else users.push(currentUser);
+      saveUsers(users);
+      localStorage.setItem('goll_current_user', JSON.stringify(currentUser.username));
+    }
+
+    // Load any existing current user
+    (function init(){
+      const cur = localStorage.getItem('goll_current');
+      if(cur){
+        const users = loadUsers();
+        const u = users.find(x=>x.username===cur);
+        if(u){ currentUser = u; showApp(); return; }
+      }
+      renderAuth();
+    })();
+
+  </script></body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Goll - Login / Dashboard</title>
+<style>
+  /* Reset and basics */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f5f7fa;
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .container {
+    max-width: 420px;
+    margin: 2rem auto 3rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgb(0 0 0 / 0.1);
+    padding: 1.5rem 2rem 2rem;
+  }
+  h1, h2 {
+    text-align: center;
+    margin-bottom: 1rem;
+    color: #222;
+  }
+  /* Login/Register form */
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  input[type="text"],
+  input[type="password"],
+  input[type="number"] {
+    padding: 0.8rem;
+    font-size: 1rem;
+    border-radius: 5px;
+    border: 1.8px solid #ccc;
+    transition: border-color 0.3s;
+  }
+  input[type="text"]:focus,
+  input[type="password"]:focus,
+  input[type="number"]:focus {
+    border-color: #4a90e2;
+    outline: none;
+  }
+  button {
+    background: #4a90e2;
+    color: white;
+    border: none;
+    padding: 0.9rem;
+    font-size: 1.1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  button:hover {
+    background: #357ABD;
+  }
+  .toggle-link {
+    margin-top: 0.5rem;
+    text-align: center;
+    color: #4a90e2;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .error-msg {
+    color: #e74c3c;
+    font-weight: 600;
+    text-align: center;
+  }
+  /* Dashboard */
+  .dashboard {
+    display: none;
+    flex-direction: column;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem 1rem;
+    box-shadow: 0 3px 8px rgb(0 0 0 / 0.12);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    transition: transform 0.2s ease;
+    user-select: none;
+  }
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 18px rgb(0 0 0 / 0.18);
+  }
+  .card-icon {
+    font-size: 2.6rem;
+  }
+  .hormuud {
+    color: #27ae60;
+  }
+  .somtel {
+    color: #2980b9;
+  }
+  .somnet {
+    color: #f1c40f;
+  }
+  .amtel {
+    color: #e74c3c;
+  }
+  /* Top-up form */
+  .topup-form {
+    display: none;
+    background: #fafafa;
+    padding: 1.2rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: inset 0 0 6px rgb(0 0 0 / 0.05);
+  }
+  .topup-form h3 {
+    margin-top: 0; margin-bottom: 1rem;
+    color: #222;
+  }
+  .topup-form label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+  }
+  .topup-form input[type="number"] {
+    width: 100%;
+  }
+  .topup-info {
+    margin: 1rem 0;
+    font-size: 0.95rem;
+    color: #555;
+  }
+  .topup-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .btn-cancel {
+    background: #999;
+  }
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 1rem 0;
+    font-size: 0.9rem;
+    color: #777;
+    border-top: 1px solid #ddd;
+    margin-top: auto;
+  }
+  /* Responsive */
+  @media (max-width: 480px) {
+    .container {
+      margin: 1rem 1rem 3rem;
+      padding: 1.2rem 1.4rem 1.8rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="auth-container">
+  <h1>Goll</h1>
+  <div id="login-form">
+    <h2>Login</h2>
+    <form id="login">
+      <input type="text" id="login-username" placeholder="Username" autocomplete="username" required />
+      <input type="password" id="login-password" placeholder="Password" autocomplete="current-password" required />
+      <button type="submit">Login</button>
+    </form>
+    <div class="toggle-link" id="show-register">Don't have an account? Register</div>
+    <div class="error-msg" id="login-error"></div>
+  </div>
+
+  <div id="register-form" style="display:none;">
+    <h2>Register</h2>
+    <form id="register">
+      <input type="text" id="register-username" placeholder="Username" autocomplete="username" required />
+      <input type="password" id="register-password" placeholder="Password" autocomplete="new-password" required />
+      <button type="submit">Register</button>
+    </form>
+    <div class="toggle-link" id="show-login">Already have an account? Login</div>
+    <div class="error-msg" id="register-error"></div>
+  </div>
+</div>
+
+<div class="container dashboard" id="dashboard">
+  <h1>Welcome, <span id="user-display-name"></span>!</h1>
+  <h2>Select a Company to Top-Up</h2>
+  <div class="cards" id="company-cards">
+    <div class="card hormuud" data-company="Hormuud">
+      <div class="card-icon">💚</div>
+      <div>Hormuud Telecom</div>
+    </div>
+    <div class="card somtel" data-company="Somtel">
+      <div class="card-icon">💙</div>
+      <div>Somtel</div>
+    </div>
+    <div class="card somnet" data-company="Somnet">
+      <div class="card-icon">🟡</div>
+      <div>Somnet</div>
+    </div>
+    <div class="card amtel" data-company="Amtel">
+      <div class="card-icon">🔴</div>
+      <div>Amtel</div>
+    </div>
+  </div>
+
+  <div class="topup-form" id="topup-form">
+    <h3>Top-Up <span id="selected-company"></span></h3>
+    <form id="topup">
+      <label for="amount">Amount (USD):</label>
+      <input type="number" id="amount" min="1" placeholder="Enter amount" required />
+      <div class="topup-info" id="exchange-rate-info"></div>
+      <div class="topup-buttons">
+        <button type="submit">Submit</button>
+        <button type="button" class="btn-cancel" id="cancel-topup">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <button id="logout-btn" style="margin-top: 1.5rem; background:#e74c3c;">Logout</button>
+</div>
+
+<footer>
+  Developed by Updirahman
+</footer>
+
+<script>
+  // Utilities
+  const $ = (id) => document.getElementById(id);
+
+  // Elements
+  const authContainer = $('auth-container');
+  const loginFormDiv = $('login-form');
+  const registerFormDiv = $('register-form');
+  const loginForm = $('login');
+  const registerForm = $('register');
+  const loginError = $('login-error');
+  const registerError = $('register-error');
+
+  const dashboard = $('dashboard');
+  const userDisplayName = $('user-display-name');
+  const companyCards = $('company-cards');
+  const topupFormDiv = $('topup-form');
+  const topupForm = $('topup');
+  const selectedCompanySpan = $('selected-company');
+  const exchangeRateInfo = $('exchange-rate-info');
+  const cancelTopupBtn = $('cancel-topup');
+  const logoutBtn = $('logout-btn');
+
+  // Mock exchange rates for companies (USD to local currency)
+  const exchangeRates = {
+    Hormuud: 580, // Example: 1 USD = 580 Local Currency Units
+    Somtel: 570,
+    Somnet: 575,
+    Amtel: 565
+  };
+
+  // Current logged in user
+  let currentUser = null;
+  // Currently selected company for top-up
+  let selectedCompany = null;
+
+  // Show Register or Login form
+  $('show-register').onclick = () => {
+    loginFormDiv.style.display = 'none';
+    registerFormDiv.style.display = 'block';
+    loginError.textContent = '';
+    registerError.textContent = '';
+  };
+  $('show-login').onclick = () => {
+    registerFormDiv.style.display = 'none';
+    loginFormDiv.style.display = 'block';
+    loginError.textContent = '';
+    registerError.textContent = '';
+  };
+
+  // Register handler
+  registerForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const username = $('register-username').value.trim();
+    const password = $('register-password').value.trim();
+
+    if (!username || !password) {
+      registerError.textContent = "Username and password are required.";
+      return;
+    }
+
+    // Check if user exists
+    if (localStorage.getItem('goll_user_' + username)) {
+      registerError.textContent = "Username already taken.";
+      return;
+    }
+
+    // Save user
+    const userData = { username, password };
+    localStorage.setItem('goll_user_' + username, JSON.stringify(userData));
+
+    alert("Registration successful! You can now login.");
+    // Switch to login form
+    registerFormDiv.style.display = 'none';
+    loginFormDiv.style.display = 'block';
+    registerError.textContent = '';
+    registerForm.reset();
+  });
+
+  // Login handler
+  loginForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const username = $('login-username').value.trim();
+    const password = $('login-password').value.trim();
+
+    const userStr = localStorage.getItem('goll_user_' + username);
+    if (!userStr) {
+      loginError.textContent = "User not found.";
+      return;
+    }
+    const userData = JSON.parse(userStr);
+
+    if (userData.password !== password) {
+      loginError.textContent = "Incorrect password.";
+      return;
+    }
+
+    // Login success
+    currentUser = userData;
+    userDisplayName.textContent = currentUser.username;
+    loginError.textContent = '';
+
+    // Show dashboard
+    authContainer.style.display = 'none';
+    dashboard.style.display = 'flex';
+  });
+
+  // Logout handler
+  logoutBtn.onclick = () => {
+    currentUser = null;
+    selectedCompany = null;
+    topupFormDiv.style.display = 'none';
+    dashboard.style.display = 'none';
+    authContainer.style.display = 'block';
+    loginForm.reset();
+    registerForm.reset();
+    loginError.textContent = '';
+    registerError.textContent = '';
+  };
+
+  // Company card click handler
+  companyCards.addEventListener('click', e => {
+    let card = e.target;
+    while (card && !card.classList.contains('card')) {
+      card = card.parentElement;
+    }
+    if (!card) return;
+
+    selectedCompany = card.getAttribute('data-company');
+    selectedCompanySpan.textContent = selectedCompany;
+
+    // Show exchange rate info
+    const rate = exchangeRates[selectedCompany];
+    exchangeRateInfo.textContent = `Exchange Rate: 1 USD = ${rate} LC`;
+
+    // Show topup form
+    topupFormDiv.style.display = 'block';
+    topupForm.reset();
+  });
+
+  // Topup form submit
+  topupForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const amount = parseFloat($('amount').value);
+    if (isNaN(amount) || amount <= 0) {
+      alert("Please enter a valid amount.");
+      return;
+    }
+    const rate = exchangeRates[selectedCompany];
+    const total = amount * rate;
+
+    alert(`You have topped up ${amount} USD to ${selectedCompany}.\nEquivalent: ${total.toLocaleString()} LC`);
+
+    // Reset form and hide
+    topupForm.reset();
+    topupFormDiv.style.display = 'none';
+  });
+
+  // Cancel topup
+  cancelTopupBtn.onclick = () => {
+    topupFormDiv.style.display = 'none';
+  };
+</script>
+
+</body>
+</html>
